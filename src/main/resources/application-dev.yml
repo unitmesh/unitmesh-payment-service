@@ -1,0 +1,7 @@
+spring:
+  liquibase:
+    contexts: required,dev
+
+logging:
+  level:
+    io.unitmesh.payment: DEBUG

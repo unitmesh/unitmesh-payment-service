@@ -1,0 +1,89 @@
+server:
+  port: ${SERVER_PORT:8082}
+  shutdown: graceful
+
+spring:
+  application:
+    name: unitmesh-payment-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/unitmesh_payment?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&connectionTimeZone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:unitmesh}
+    password: ${SPRING_DATASOURCE_PASSWORD:unitmesh}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}
+      minimum-idle: ${HIKARI_MIN_IDLE:5}
+      connection-timeout: 10000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        dialect: org.hibernate.dialect.MySQLDialect
+  liquibase:
+    enabled: ${SPRING_LIQUIBASE_ENABLED:true}
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    contexts: ${SPRING_LIQUIBASE_CONTEXTS:required}
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+      timeout: 2000ms
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui
+    operationsSorter: method
+
+unitmesh:
+  jwt:
+    identity-issuer: ${UNITMESH_JWT_ISSUER:http://unitmesh-identity-service:8081}
+    identity-jwks-url: ${UNITMESH_IDENTITY_JWKS_URL:http://unitmesh-identity-service:8081/.well-known/jwks.json}
+    platform-issuer: ${UNITMESH_PLATFORM_JWT_ISSUER:http://unitmesh-platform-service:8083}
+    platform-jwks-url: ${UNITMESH_PLATFORM_JWKS_URL:http://unitmesh-platform-service:8083/.well-known/jwks.json}
+    jwks-cache-ttl-seconds: ${UNITMESH_JWKS_CACHE_TTL_SECONDS:300}
+  internal:
+    service-token: ${UNITMESH_INTERNAL_SERVICE_TOKEN:unitmesh-dev-internal-token}
+    identity-url: ${UNITMESH_IDENTITY_URL:http://unitmesh-identity-service:8081}
+    platform-url: ${UNITMESH_PLATFORM_URL:http://unitmesh-platform-service:8083}
+  bootstrap:
+    base-currency-code: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY:}
+    base-currency-name: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_NAME:US Dollar}
+    base-currency-symbol: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_SYMBOL:$}
+    base-currency-decimals: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_DECIMALS:2}
+  burn:
+    system-currency-enabled: ${UNITMESH_BURN_SYSTEM_CURRENCY_ENABLED:true}
+  outbox:
+    enabled: ${UNITMESH_OUTBOX_ENABLED:true}
+    poll-interval-ms: ${UNITMESH_OUTBOX_POLL_INTERVAL_MS:5000}
+    batch-size: ${UNITMESH_OUTBOX_BATCH_SIZE:50}
+    max-attempts: ${UNITMESH_OUTBOX_MAX_ATTEMPTS:10}
+  rate-limit:
+    enabled: ${UNITMESH_RATE_LIMIT_ENABLED:true}
+    money-requests-per-minute: ${UNITMESH_RATE_LIMIT_MONEY_RPM:120}
+    general-requests-per-minute: ${UNITMESH_RATE_LIMIT_GENERAL_RPM:600}
+  cors:
+    allowed-origins: ${UNITMESH_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}

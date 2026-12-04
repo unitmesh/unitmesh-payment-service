@@ -1,0 +1,13 @@
+spring:
+  liquibase:
+    contexts: required,dev
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+unitmesh:
+  outbox:
+    enabled: false
+  rate-limit:
+    enabled: false

@@ -1,0 +1,7 @@
+spring:
+  liquibase:
+    contexts: required
+
+logging:
+  level:
+    io.unitmesh.payment: INFO
