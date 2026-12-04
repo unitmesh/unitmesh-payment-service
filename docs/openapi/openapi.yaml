@@ -4,11 +4,10 @@ info:
     name: UnitMesh Platform
     url: https://unitmesh.github.io
   description: "Virtual accounts, configurable system & custom virtual currencies\
-    \ anchored on HTS (UnitMesh HTS — Hỗ Trợ Số, non-redeemable with zero real-world\
-    \ monetary value), immutable double-entry ledger, minting, burning, transfers,\
-    \ conversions, and transaction history. All monetary amounts and rates are serialized\
-    \ as plain decimal strings; all balance-changing endpoints require an Idempotency-Key\
-    \ header."
+    \ anchored on HTS (UnitMesh HTS, non-redeemable with zero real-world monetary\
+    \ value), immutable double-entry ledger, minting, burning, transfers, conversions,\
+    \ and transaction history. All monetary amounts and rates are serialized as plain\
+    \ decimal strings; all balance-changing endpoints require an Idempotency-Key header."
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT

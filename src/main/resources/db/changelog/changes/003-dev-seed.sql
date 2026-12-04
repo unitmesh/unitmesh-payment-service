@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset unitmesh:003-dev-system-currencies context:dev
--- 100% virtual UnitMesh system currencies anchored on HTS (UnitMesh HTS — Hỗ Trợ Số).
+-- 100% virtual UnitMesh system currencies anchored on HTS (UnitMesh HTS).
 -- Zero real-world fiat currencies; all balances are non-redeemable virtual units.
 INSERT INTO currencies (id, code, name, symbol, decimal_places, currency_type, owner_user_id, is_base_currency, max_supply, transfers_enabled, status)
 VALUES

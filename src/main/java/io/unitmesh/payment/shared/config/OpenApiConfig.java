@@ -24,7 +24,7 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("UnitMesh Payment Service API")
                         .version("1.0.0")
-                        .description("Virtual accounts, configurable system & custom virtual currencies anchored on HTS (UnitMesh HTS — Hỗ Trợ Số, non-redeemable with zero real-world monetary value), immutable double-entry ledger, minting, burning, transfers, conversions, and transaction history. All monetary amounts and rates are serialized as plain decimal strings; all balance-changing endpoints require an Idempotency-Key header.")
+                        .description("Virtual accounts, configurable system & custom virtual currencies anchored on HTS (UnitMesh HTS, non-redeemable with zero real-world monetary value), immutable double-entry ledger, minting, burning, transfers, conversions, and transaction history. All monetary amounts and rates are serialized as plain decimal strings; all balance-changing endpoints require an Idempotency-Key header.")
                         .contact(new Contact()
                                 .name("UnitMesh Platform")
                                 .url("https://unitmesh.github.io"))

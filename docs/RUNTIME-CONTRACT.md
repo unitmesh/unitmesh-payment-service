@@ -52,7 +52,7 @@ Operators deploying to Kubernetes, Nomad, ECS, or ArgoCD build their own orchest
 | `UNITMESH_INTERNAL_SERVICE_TOKEN` | **Secret** | — | Shared token authenticating `/internal/v1/**` calls |
 | `UNITMESH_IDENTITY_URL` | No | `http://unitmesh-identity-service:8081` | Identity Service base URL for uncached username fallback |
 | `UNITMESH_PLATFORM_URL` | No | `http://unitmesh-platform-service:8083` | Platform Service base URL for outbox event delivery |
-| `UNITMESH_BOOTSTRAP_BASE_CURRENCY` | First-run prod | `HTS` | Base virtual currency code bootstrapped if `currencies` table is empty (default `HTS` — UnitMesh HTS / Hỗ Trợ Số; non-redeemable virtual unit) |
+| `UNITMESH_BOOTSTRAP_BASE_CURRENCY` | First-run prod | `HTS` | Base virtual currency code bootstrapped if `currencies` table is empty (default `HTS` — UnitMesh HTS; non-redeemable virtual unit) |
 | `UNITMESH_BOOTSTRAP_BASE_CURRENCY_NAME` | No | `UnitMesh HTS` | Name for bootstrapped base virtual currency |
 | `UNITMESH_BOOTSTRAP_BASE_CURRENCY_SYMBOL` | No | `HTS` | Symbol for bootstrapped base virtual currency |
 | `UNITMESH_BOOTSTRAP_BASE_CURRENCY_DECIMALS` | No | `2` | Decimal places (0-18) for bootstrapped base virtual currency |
