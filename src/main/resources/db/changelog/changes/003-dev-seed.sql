@@ -6,10 +6,10 @@
 INSERT INTO currencies (id, code, name, symbol, decimal_places, currency_type, owner_user_id, is_base_currency, max_supply, transfers_enabled, status)
 VALUES
     ('10000000-0000-4000-8000-000000000001', 'HTS', 'UnitMesh HTS', 'HTS', 2, 'SYSTEM', NULL, TRUE, NULL, TRUE, 'ACTIVE'),
-    ('10000000-0000-4000-8000-000000000002', 'UMC', 'UnitMesh Coin', 'UMC', 6, 'SYSTEM', NULL, FALSE, NULL, TRUE, 'ACTIVE'),
+    ('10000000-0000-4000-8000-000000000002', 'UMC', 'UnitMesh Core Unit', 'UMC', 6, 'SYSTEM', NULL, FALSE, NULL, TRUE, 'ACTIVE'),
     ('10000000-0000-4000-8000-000000000003', 'UMX', 'UnitMesh Credit', 'UMX', 2, 'SYSTEM', NULL, FALSE, NULL, TRUE, 'ACTIVE'),
     ('10000000-0000-4000-8000-000000000004', 'UMP', 'UnitMesh Point', 'UMP', 0, 'SYSTEM', NULL, FALSE, NULL, TRUE, 'ACTIVE'),
-    ('10000000-0000-4000-8000-000000000005', 'UMT', 'UnitMesh Token', 'UMT', 4, 'SYSTEM', NULL, FALSE, NULL, TRUE, 'ACTIVE');
+    ('10000000-0000-4000-8000-000000000005', 'UMT', 'UnitMesh Utility Unit', 'UMT', 4, 'SYSTEM', NULL, FALSE, NULL, TRUE, 'ACTIVE');
 
 --changeset unitmesh:003-dev-rate-versions context:dev
 -- rate_to_base = value of 1 unit of currency in HTS (base virtual accounting unit)

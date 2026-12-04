@@ -2,17 +2,17 @@
 
 `unitmesh-payment-service` is the authoritative financial core of the **UnitMesh** global virtual banking infrastructure. It owns virtual accounts, system and user-defined currencies, versioned exchange rates, an immutable double-entry ledger engine, virtual minting & burning, P2P & application transfers, currency conversions, transaction history, idempotency, audit logging, and the payment transactional outbox.
 
-All balances represent non-redeemable virtual units with zero real-world monetary value. UnitMesh uses **100% virtual currencies** anchored on **`HTS`** (*UnitMesh HTS*) as the system base accounting unit — no real-world fiat currencies are used.
+> **Important Legal & Non-Cryptocurrency Disclaimer:** UnitMesh is **NOT** a cryptocurrency, coin, blockchain, token offering, bank, or financial institution. It is strictly open-source double-entry virtual accounting software provided "AS IS" under the MIT License for education, gaming, SaaS credits, loyalty points, and developer testing. All balances represent closed-loop, non-redeemable virtual database units anchored on **`HTS` (UnitMesh HTS)** with **zero real-world monetary value** — no fiat money and no crypto assets.
 
 ### Seeded Virtual System Currencies (`dev` context)
 
 | Code | Name | Symbol | Decimals | Rate to Base (`HTS`) |
 |------|------|--------|----------|----------------------|
 | `HTS` | UnitMesh HTS *(Base)* | `HTS` | 2 | `1.00 HTS` |
-| `UMC` | UnitMesh Coin | `UMC` | 6 | `1 UMC = 10.00 HTS` |
+| `UMC` | UnitMesh Core Unit | `UMC` | 6 | `1 UMC = 10.00 HTS` |
 | `UMX` | UnitMesh Credit | `UMX` | 2 | `1 UMX = 1.00 HTS` |
 | `UMP` | UnitMesh Point | `UMP` | 0 | `1 UMP = 0.01 HTS` |
-| `UMT` | UnitMesh Token | `UMT` | 4 | `1 UMT = 2.50 HTS` |
+| `UMT` | UnitMesh Utility Unit | `UMT` | 4 | `1 UMT = 2.50 HTS` |
 
 ## Technology Stack
 

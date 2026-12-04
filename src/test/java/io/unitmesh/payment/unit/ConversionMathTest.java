@@ -15,7 +15,7 @@ class ConversionMathTest {
     void directConversionAppliesHalfUpRoundingToTargetScale() {
         Instant now = Instant.now();
         Currency hts = new Currency("c1", "HTS", "UnitMesh HTS", "HTS", 2, CurrencyType.SYSTEM, null, true, null, true, CurrencyStatus.ACTIVE, now);
-        Currency umc = new Currency("c2", "UMC", "UnitMesh Coin", "UMC", 6, CurrencyType.SYSTEM, null, false, null, true, CurrencyStatus.ACTIVE, now);
+        Currency umc = new Currency("c2", "UMC", "UnitMesh Core Unit", "UMC", 6, CurrencyType.SYSTEM, null, false, null, true, CurrencyStatus.ACTIVE, now);
         Currency ump = new Currency("c4", "UMP", "UnitMesh Point", "UMP", 0, CurrencyType.SYSTEM, null, false, null, true, CurrencyStatus.ACTIVE, now);
 
         ExchangeRateResolution htsToUmc = new ExchangeRateResolution(
@@ -33,8 +33,8 @@ class ConversionMathTest {
     @Test
     void viaBaseConversionAppliesSingleFinalHalfUpRounding() {
         Instant now = Instant.now();
-        Currency umt = new Currency("c5", "UMT", "UnitMesh Token", "UMT", 4, CurrencyType.SYSTEM, null, false, null, true, CurrencyStatus.ACTIVE, now);
-        Currency umc = new Currency("c2", "UMC", "UnitMesh Coin", "UMC", 6, CurrencyType.SYSTEM, null, false, null, true, CurrencyStatus.ACTIVE, now);
+        Currency umt = new Currency("c5", "UMT", "UnitMesh Utility Unit", "UMT", 4, CurrencyType.SYSTEM, null, false, null, true, CurrencyStatus.ACTIVE, now);
+        Currency umc = new Currency("c2", "UMC", "UnitMesh Core Unit", "UMC", 6, CurrencyType.SYSTEM, null, false, null, true, CurrencyStatus.ACTIVE, now);
 
         // UMT -> HTS (2.50) -> UMC (0.100000) => 12.3400 * 2.50 * 0.10 = 3.085000 UMC
         ExchangeRateResolution umtToUmc = new ExchangeRateResolution(
