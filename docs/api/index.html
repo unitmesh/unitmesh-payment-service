@@ -1,139 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UnitMesh Payment Service — Interactive API Reference</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: #0b1020;
-      color: #e6edf7;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding: 0.7rem 1.25rem;
-      background: #121a2f;
-      border-bottom: 1px solid #253357;
-    }
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      flex-wrap: wrap;
-    }
-    .topbar-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: #f8fafc;
-    }
-    .topbar a {
-      color: #38bdf8;
-      text-decoration: none;
-      font-size: 0.86rem;
-    }
-    .topbar a:hover { text-decoration: underline; }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .btn {
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.45rem;
-      border: 1px solid #334671;
-      background: #1a2542;
-      color: #e6edf7;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-    }
-    .btn:hover { border-color: #38bdf8; text-decoration: none; }
-    .btn.active {
-      background: #0284c7;
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-    #scalar-container { min-height: calc(100vh - 56px); }
-    #swagger-container {
-      display: none;
-      background: #ffffff;
-      min-height: calc(100vh - 56px);
-      padding: 1rem;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Service API Reference (HTS) — UnitMesh</title>
+  <link rel="icon" type="image/svg+xml" href="https://unitmesh.github.io/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="https://unitmesh.github.io/styles.css">
 </head>
-<body>
-  <div class="topbar">
-    <div class="topbar-left">
-      <span class="topbar-title">UnitMesh Payment Service API</span>
-      <a href="../">← Service Docs</a>
-      <a href="https://unitmesh.github.io/api/">Unified API Portal</a>
-      <a href="https://unitmesh.github.io/">UnitMesh Home</a>
-    </div>
-    <div class="controls">
-      <button id="btnScalar" class="btn active" type="button">Scalar Reference</button>
-      <button id="btnSwagger" class="btn" type="button">Swagger UI</button>
-      <a class="btn" href="../openapi/openapi.yaml" download="unitmesh-payment-openapi.yaml">Download YAML</a>
-      <a class="btn" href="../openapi/openapi.json" download="unitmesh-payment-openapi.json">Download JSON</a>
-    </div>
-  </div>
+<body data-active="payment">
+  <div id="unitmesh-header"></div>
 
-  <div id="scalar-container">
-    <script
-      id="api-reference"
-      data-url="../openapi/openapi.yaml"
-      data-configuration='{"theme":"deepSpace","layout":"modern","darkMode":true}'
-    ></script>
-  </div>
+  <main>
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="https://unitmesh.github.io/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">Payment Docs</a>
+          <span aria-hidden="true">/</span>
+          <span>API Reference</span>
+        </nav>
+        <div class="sub-hero-top">
+          <div class="sub-hero-copy">
+            <h1>Payment Service — Interactive API Reference</h1>
+            <p>Exported OpenAPI 3.0.1 specification for <code>unitmesh-payment-service</code> (35 paths &bull; 66 schemas &bull; 100% HTS virtual units).</p>
+          </div>
+          <div class="sub-hero-actions">
+            <a href="../openapi/openapi.yaml" download class="btn btn-secondary-dark">Download YAML</a>
+            <a href="../openapi/openapi.json" download class="btn btn-secondary-dark">Download JSON</a>
+            <a href="https://unitmesh.github.io/api/?service=payment" class="btn btn-primary">Unified API Hub &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <div id="swagger-container">
-    <div id="swagger-ui"></div>
-  </div>
+    <section class="section">
+      <div class="container">
+        <div class="swagger-shell">
+          <div class="swagger-shell-bar">
+            <span class="mono">../openapi/openapi.yaml &bull; Port :8082 &bull; Base Unit: HTS</span>
+            <span class="mono">Swagger UI v5 &bull; OpenAPI 3.0.1</span>
+          </div>
+          <div id="swagger-repo-mount" class="swagger-mount"></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+  <div id="unitmesh-footer"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="https://unitmesh.github.io/site-chrome.js"></script>
   <script>
-    let swaggerInitialized = false;
-    const scalarEl = document.getElementById('scalar-container');
-    const swaggerEl = document.getElementById('swagger-container');
-    const btnScalar = document.getElementById('btnScalar');
-    const btnSwagger = document.getElementById('btnSwagger');
-
-    btnScalar.addEventListener('click', () => {
-      scalarEl.style.display = 'block';
-      swaggerEl.style.display = 'none';
-      btnScalar.classList.add('active');
-      btnSwagger.classList.remove('active');
-    });
-
-    btnSwagger.addEventListener('click', () => {
-      scalarEl.style.display = 'none';
-      swaggerEl.style.display = 'block';
-      btnSwagger.classList.add('active');
-      btnScalar.classList.remove('active');
-      if (!swaggerInitialized && window.SwaggerUIBundle) {
-        window.SwaggerUIBundle({
-          url: '../openapi/openapi.yaml',
-          dom_id: '#swagger-ui',
-          deepLinking: true,
-          operationsSorter: 'method'
-        });
-        swaggerInitialized = true;
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.UnitMeshChrome) {
+        window.UnitMeshChrome.mountSwagger("swagger-repo-mount", "../openapi/openapi.yaml");
       }
     });
   </script>

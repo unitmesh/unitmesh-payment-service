@@ -4,6 +4,7 @@ FROM maven:3.9-eclipse-temurin-21 AS builder
 WORKDIR /build
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
+COPY docs/openapi/openapi.yaml ./docs/openapi/openapi.yaml
 COPY src ./src
 RUN mvn package -DskipTests -B
 

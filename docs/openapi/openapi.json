@@ -5,7 +5,7 @@
       "name" : "UnitMesh Platform",
       "url" : "https://unitmesh.github.io"
     },
-    "description" : "Virtual accounts, configurable system & custom currencies, immutable double-entry ledger, minting, burning, transfers, conversions, and transaction history. All monetary amounts and rates are serialized as plain decimal strings; all balance-changing endpoints require an Idempotency-Key header.",
+    "description" : "Virtual accounts, configurable system & custom virtual currencies anchored on HTS (UnitMesh HTS — Hỗ Trợ Số, non-redeemable with zero real-world monetary value), immutable double-entry ledger, minting, burning, transfers, conversions, and transaction history. All monetary amounts and rates are serialized as plain decimal strings; all balance-changing endpoints require an Idempotency-Key header.",
     "license" : {
       "name" : "MIT",
       "url" : "https://opensource.org/licenses/MIT"
@@ -2259,10 +2259,13 @@
           "accountName" : {
             "maxLength" : 128,
             "minLength" : 0,
-            "type" : "string"
+            "type" : "string",
+            "example" : "Primary HTS Account"
           },
           "currencyCode" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Active UnitMesh virtual currency code (e.g. HTS, UMC, UMX, UMP, UMT)",
+            "example" : "HTS"
           }
         }
       },
@@ -2480,10 +2483,12 @@
           "accountName" : {
             "maxLength" : 128,
             "minLength" : 0,
-            "type" : "string"
+            "type" : "string",
+            "example" : "Application HTS Treasury"
           },
           "currencyCode" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "HTS"
           },
           "ownerUserId" : {
             "type" : "string"
@@ -2753,16 +2758,19 @@
         "type" : "object",
         "properties" : {
           "amount" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "100.0"
           },
           "fromAccountId" : {
             "type" : "string"
           },
           "sourceCurrency" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "HTS"
           },
           "targetCurrency" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "UMC"
           },
           "toAccountId" : {
             "type" : "string"
@@ -2984,27 +2992,32 @@
         "type" : "object",
         "properties" : {
           "amount" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "250.0"
           },
           "currency" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "HTS"
           },
           "description" : {
             "maxLength" : 512,
             "minLength" : 0,
-            "type" : "string"
+            "type" : "string",
+            "example" : "Virtual payment in HTS"
           },
           "fromAccountId" : {
             "type" : "string"
           },
           "toAccountNumber" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "UM1234567897"
           },
           "toUserId" : {
             "type" : "string"
           },
           "toUsername" : {
-            "type" : "string"
+            "type" : "string",
+            "example" : "bob"
           }
         }
       },

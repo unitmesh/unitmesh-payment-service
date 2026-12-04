@@ -2,7 +2,17 @@
 
 `unitmesh-payment-service` is the authoritative financial core of the **UnitMesh** global virtual banking infrastructure. It owns virtual accounts, system and user-defined currencies, versioned exchange rates, an immutable double-entry ledger engine, virtual minting & burning, P2P & application transfers, currency conversions, transaction history, idempotency, audit logging, and the payment transactional outbox.
 
-All balances represent non-redeemable virtual units. No real-world money or asset redemption is supported.
+All balances represent non-redeemable virtual units with zero real-world monetary value. UnitMesh uses **100% virtual currencies** anchored on **`HTS`** (*UnitMesh HTS — Hỗ Trợ Số*) as the system base accounting unit — no real-world fiat currencies are used.
+
+### Seeded Virtual System Currencies (`dev` context)
+
+| Code | Name | Symbol | Decimals | Rate to Base (`HTS`) |
+|------|------|--------|----------|----------------------|
+| `HTS` | UnitMesh HTS *(Base)* | `HTS` | 2 | `1.00 HTS` |
+| `UMC` | UnitMesh Coin | `UMC` | 6 | `1 UMC = 10.00 HTS` |
+| `UMX` | UnitMesh Credit | `UMX` | 2 | `1 UMX = 1.00 HTS` |
+| `UMP` | UnitMesh Point | `UMP` | 0 | `1 UMP = 0.01 HTS` |
+| `UMT` | UnitMesh Token | `UMT` | 4 | `1 UMT = 2.50 HTS` |
 
 ## Technology Stack
 

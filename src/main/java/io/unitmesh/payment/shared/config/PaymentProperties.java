@@ -64,9 +64,9 @@ public class PaymentProperties {
     }
 
     public static class Bootstrap {
-        private String baseCurrencyCode = "";
-        private String baseCurrencyName = "US Dollar";
-        private String baseCurrencySymbol = "$";
+        private String baseCurrencyCode = "HTS";
+        private String baseCurrencyName = "UnitMesh HTS";
+        private String baseCurrencySymbol = "HTS";
         private int baseCurrencyDecimals = 2;
 
         public String getBaseCurrencyCode() { return baseCurrencyCode; }

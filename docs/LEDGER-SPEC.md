@@ -1,5 +1,7 @@
 # UnitMesh Ledger Accounting Specification
 
+> **Virtual Units Only**: UnitMesh does not use real-world fiat currencies. The system base virtual accounting unit is **`HTS`** (*UnitMesh HTS — Hỗ Trợ Số*, 2 decimal places), alongside virtual system currencies `UMC`, `UMX`, `UMP`, `UMT`, and user-defined custom currencies. All balances are non-redeemable and have zero real-world monetary value.
+
 ## 1. Core Invariants
 
 1. **Balanced Per Currency**: Every `POSTED` (and `REVERSED`) transaction satisfies `SUM(DEBIT) == SUM(CREDIT)` independently for every currency involved.

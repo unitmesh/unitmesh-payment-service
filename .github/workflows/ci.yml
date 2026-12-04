@@ -1,13 +1,18 @@
-name: CI
+name: CI & Publish OCI Image
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
-  test-and-build:
+  test-and-verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,13 +25,46 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run unit, integration, and concurrency tests
-        run: mvn test -B
+      - name: Run unit, integration, concurrency, and OpenAPI contract tests
+        run: mvn -B test
         env:
           TESTCONTAINERS_RYUK_DISABLED: "true"
 
-      - name: Package application
-        run: mvn package -DskipTests -B
+  publish-image:
+    runs-on: ubuntu-latest
+    needs: test-and-verify
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Build OCI container image
-        run: docker build -t ghcr.io/unitmesh/unitmesh-payment-service:${{ github.sha }} .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/unitmesh/unitmesh-payment-service
+          tags: |
+            type=raw,value=1.0.0,enable={{is_default_branch}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=sha
+
+      - name: Build and push OCI container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

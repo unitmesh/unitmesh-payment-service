@@ -72,9 +72,9 @@ unitmesh:
     identity-url: ${UNITMESH_IDENTITY_URL:http://unitmesh-identity-service:8081}
     platform-url: ${UNITMESH_PLATFORM_URL:http://unitmesh-platform-service:8083}
   bootstrap:
-    base-currency-code: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY:}
-    base-currency-name: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_NAME:US Dollar}
-    base-currency-symbol: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_SYMBOL:$}
+    base-currency-code: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY:HTS}
+    base-currency-name: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_NAME:UnitMesh HTS}
+    base-currency-symbol: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_SYMBOL:HTS}
     base-currency-decimals: ${UNITMESH_BOOTSTRAP_BASE_CURRENCY_DECIMALS:2}
   burn:
     system-currency-enabled: ${UNITMESH_BURN_SYSTEM_CURRENCY_ENABLED:true}

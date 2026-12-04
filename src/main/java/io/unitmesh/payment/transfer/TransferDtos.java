@@ -1,5 +1,6 @@
 package io.unitmesh.payment.transfer;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -11,12 +12,12 @@ public final class TransferDtos {
 
     public record TransferRequest(
             @NotBlank String fromAccountId,
-            String toAccountNumber,
-            String toUsername,
+            @Schema(example = "UM1234567897") String toAccountNumber,
+            @Schema(example = "bob") String toUsername,
             String toUserId,
-            @NotBlank String amount,
-            String currency,
-            @Size(max = 512) String description
+            @NotBlank @Schema(example = "250.00") String amount,
+            @Schema(example = "HTS") String currency,
+            @Size(max = 512) @Schema(example = "Virtual payment in HTS") String description
     ) {}
 
     public record TransferResponse(

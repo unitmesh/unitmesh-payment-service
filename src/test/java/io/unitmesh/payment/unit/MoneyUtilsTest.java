@@ -14,21 +14,22 @@ class MoneyUtilsTest {
 
     @Test
     void parsesValidAmountsWithinCurrencyPrecision() {
-        assertThat(MoneyUtils.parseAndValidatePositive("2500.00", 2, "USD")).isEqualByComparingTo("2500.00");
-        assertThat(MoneyUtils.parseAndValidatePositive("100", 0, "JPY")).isEqualByComparingTo("100");
+        assertThat(MoneyUtils.parseAndValidatePositive("2500.00", 2, "HTS")).isEqualByComparingTo("2500.00");
+        assertThat(MoneyUtils.parseAndValidatePositive("100", 0, "UMP")).isEqualByComparingTo("100");
         assertThat(MoneyUtils.parseAndValidatePositive("1.123456", 6, "UMC")).isEqualByComparingTo("1.123456");
+        assertThat(MoneyUtils.parseAndValidatePositive("4.2500", 4, "UMT")).isEqualByComparingTo("4.2500");
         // Trailing zeros beyond scale are mathematically equivalent and accepted
-        assertThat(MoneyUtils.parseAndValidatePositive("10.5000", 2, "USD")).isEqualByComparingTo("10.50");
+        assertThat(MoneyUtils.parseAndValidatePositive("10.5000", 2, "HTS")).isEqualByComparingTo("10.50");
     }
 
     @Test
     void rejectsExcessFractionalDigitsNeverSilentlyRounds() {
-        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("10.005", 2, "USD"))
+        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("10.005", 2, "HTS"))
                 .isInstanceOf(UnitMeshException.class)
                 .extracting(e -> ((UnitMeshException) e).getErrorCode())
                 .isEqualTo(ErrorCode.INVALID_AMOUNT_PRECISION);
 
-        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("100.5", 0, "JPY"))
+        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("100.5", 0, "UMP"))
                 .isInstanceOf(UnitMeshException.class)
                 .extracting(e -> ((UnitMeshException) e).getErrorCode())
                 .isEqualTo(ErrorCode.INVALID_AMOUNT_PRECISION);
@@ -36,12 +37,12 @@ class MoneyUtilsTest {
 
     @Test
     void rejectsZeroAndNegativeAmounts() {
-        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("0", 2, "USD"))
+        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("0", 2, "HTS"))
                 .isInstanceOf(UnitMeshException.class)
                 .extracting(e -> ((UnitMeshException) e).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION_ERROR);
 
-        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("-50.00", 2, "USD"))
+        assertThatThrownBy(() -> MoneyUtils.parseAndValidatePositive("-50.00", 2, "HTS"))
                 .isInstanceOf(UnitMeshException.class)
                 .extracting(e -> ((UnitMeshException) e).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION_ERROR);
@@ -56,14 +57,14 @@ class MoneyUtilsTest {
 
     @Test
     void conversionHalfUpAndSingleFinalRoundingViaBase() {
-        // Direct HALF_UP: 10.00 * 0.005 = 0.05 -> 0.05; 1.00 * 1.005 = 1.005 -> 1.01
+        // Direct HALF_UP: 1.00 * 1.005 = 1.005 -> 1.01
         assertThat(MoneyUtils.convertDirect(new BigDecimal("1.00"), new BigDecimal("1.005"), 2))
                 .isEqualByComparingTo("1.01");
 
         // Via-base single final rounding:
-        // 100 EUR -> USD (1.08) -> JPY (150) = 16200 JPY (0 dp)
-        assertThat(MoneyUtils.convertViaBase(new BigDecimal("100.00"), new BigDecimal("1.08"), new BigDecimal("150"), 0))
-                .isEqualByComparingTo("16200");
+        // 5 UMC -> HTS (10.00) -> UMP (100) = 5000 UMP (0 dp)
+        assertThat(MoneyUtils.convertViaBase(new BigDecimal("5.000000"), new BigDecimal("10.00"), new BigDecimal("100"), 0))
+                .isEqualByComparingTo("5000");
 
         // Fractional rounding only once at the end:
         // 1.00 * 1.004 * 1.004 = 1.008016 -> 1.01 (whereas rounding intermediate would give 1.00 * 1.004 = 1.00!)

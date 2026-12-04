@@ -63,8 +63,8 @@ class LedgerConcurrencyTest extends AbstractIntegrationTest {
         UnitMeshPrincipal alice = userPrincipal(UUID.randomUUID().toString());
         UnitMeshPrincipal bob = userPrincipal(UUID.randomUUID().toString());
 
-        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("USD", "Alice"));
-        AccountDtos.AccountResponse bobAcc = accountService.createAccount(bob, new AccountDtos.CreateAccountRequest("USD", "Bob"));
+        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("HTS", "Alice"));
+        AccountDtos.AccountResponse bobAcc = accountService.createAccount(bob, new AccountDtos.CreateAccountRequest("HTS", "Bob"));
 
         mintingService.mint(alice, new MintDtos.MintRequest(aliceAcc.id(), "100.00", "Seed"), "conc-seed-" + UUID.randomUUID());
 
@@ -81,7 +81,7 @@ class LedgerConcurrencyTest extends AbstractIntegrationTest {
                 start.await();
                 transferService.transfer(
                         alice,
-                        new TransferDtos.TransferRequest(aliceAcc.id(), bobAcc.accountNumber(), null, null, "80.00", "USD", "Race transfer"),
+                        new TransferDtos.TransferRequest(aliceAcc.id(), bobAcc.accountNumber(), null, null, "80.00", "HTS", "Race transfer"),
                         "race-" + UUID.randomUUID()
                 );
                 successes.incrementAndGet();
@@ -122,15 +122,15 @@ class LedgerConcurrencyTest extends AbstractIntegrationTest {
         UnitMeshPrincipal alice = userPrincipal(UUID.randomUUID().toString());
         UnitMeshPrincipal bob = userPrincipal(UUID.randomUUID().toString());
 
-        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("USD", "Alice"));
-        AccountDtos.AccountResponse bobAcc = accountService.createAccount(bob, new AccountDtos.CreateAccountRequest("USD", "Bob"));
+        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("HTS", "Alice"));
+        AccountDtos.AccountResponse bobAcc = accountService.createAccount(bob, new AccountDtos.CreateAccountRequest("HTS", "Bob"));
 
         mintingService.mint(alice, new MintDtos.MintRequest(aliceAcc.id(), "500.00", "Seed"), "idem-seed-" + UUID.randomUUID());
 
         int threads = 8;
         String sharedIdemKey = "shared-idem-" + UUID.randomUUID();
         TransferDtos.TransferRequest req = new TransferDtos.TransferRequest(
-                aliceAcc.id(), bobAcc.accountNumber(), null, null, "100.00", "USD", "Duplicate click");
+                aliceAcc.id(), bobAcc.accountNumber(), null, null, "100.00", "HTS", "Duplicate click");
 
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch ready = new CountDownLatch(threads);
@@ -172,7 +172,7 @@ class LedgerConcurrencyTest extends AbstractIntegrationTest {
     @Test
     void concurrentMintsProduceConsistentBalanceEqualToLedgerEntriesSum() throws Exception {
         UnitMeshPrincipal alice = userPrincipal(UUID.randomUUID().toString());
-        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("USD", "Alice Mint"));
+        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("HTS", "Alice Mint"));
 
         int threads = 10;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
@@ -218,7 +218,7 @@ class LedgerConcurrencyTest extends AbstractIntegrationTest {
     @Test
     void forcedExceptionMidPostingRollsBackCompletelyWithZeroPartialWrites() {
         UnitMeshPrincipal alice = userPrincipal(UUID.randomUUID().toString());
-        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("USD", "Rollback Test"));
+        AccountDtos.AccountResponse aliceAcc = accountService.createAccount(alice, new AccountDtos.CreateAccountRequest("HTS", "Rollback Test"));
 
         long txCountBefore = transactionRepository.count();
         long entryCountBefore = entryRepository.count();

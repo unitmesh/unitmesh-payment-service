@@ -6,5 +6,8 @@ target/
 .vscode/
 .DS_Store
 *.log
-docs/
+docs/*
+!docs/openapi
+docs/openapi/*
+!docs/openapi/openapi.yaml
 .github/

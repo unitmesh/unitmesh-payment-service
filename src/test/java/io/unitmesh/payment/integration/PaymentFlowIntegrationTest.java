@@ -11,7 +11,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -49,7 +48,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error.code").value("UNAUTHENTICATED"));
 
-        // 1. Seeded currencies exist & X-Request-Id echoed
+        // 1. Seeded 100% virtual currencies exist (HTS base, UMC, UMX, UMP, UMT) & X-Request-Id echoed
         mockMvc.perform(get("/api/v1/currencies")
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("X-Request-Id", "req-test-123"))
@@ -57,7 +56,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(header().string("X-Request-Id", "req-test-123"))
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.meta.requestId").value("req-test-123"))
-                .andExpect(jsonPath("$.data.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(6)));
+                .andExpect(jsonPath("$.data.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(5)));
 
         // 2. Push user statuses via internal event endpoint (idempotent!)
         String statusEventId = UUID.randomUUID().toString();
@@ -83,14 +82,14 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.status").value("DUPLICATE_IGNORED"));
 
         // 3. Account creation (valid Luhn account number) & unauthorized access returns 404
-        JsonNode aliceUsd = createAccount(aliceToken, "USD", "Alice Main USD");
-        String aliceUsdId = aliceUsd.get("id").asText();
-        String aliceUsdNumber = aliceUsd.get("accountNumber").asText();
-        assertThat(AccountNumberGenerator.isValid(aliceUsdNumber)).isTrue();
-        assertThat(aliceUsd.get("availableBalance").asText()).isEqualTo("0.00");
+        JsonNode aliceHts = createAccount(aliceToken, "HTS", "Alice Main HTS");
+        String aliceHtsId = aliceHts.get("id").asText();
+        String aliceHtsNumber = aliceHts.get("accountNumber").asText();
+        assertThat(AccountNumberGenerator.isValid(aliceHtsNumber)).isTrue();
+        assertThat(aliceHts.get("availableBalance").asText()).isEqualTo("0.00");
 
         // Bob cannot view Alice's account -> 404 ACCOUNT_NOT_FOUND (no existence leak)
-        mockMvc.perform(get("/api/v1/accounts/" + aliceUsdId)
+        mockMvc.perform(get("/api/v1/accounts/" + aliceHtsId)
                         .header("Authorization", "Bearer " + bobToken))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("ACCOUNT_NOT_FOUND"));
@@ -99,7 +98,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/v1/accounts")
                         .header("Authorization", "Bearer " + unverifiedToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("currencyCode", "USD", "accountName", "Blocked"))))
+                        .content(objectMapper.writeValueAsString(Map.of("currencyCode", "HTS", "accountName", "Blocked"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("EMAIL_NOT_VERIFIED"));
 
@@ -107,7 +106,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/v1/mint")
                         .header("Authorization", "Bearer " + aliceToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceUsdId, "amount", "100.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceHtsId, "amount", "100.00"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("IDEMPOTENCY_KEY_REQUIRED"));
 
@@ -115,7 +114,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", "mint-prec-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceUsdId, "amount", "10.005"))))
+                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceHtsId, "amount", "10.005"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("INVALID_AMOUNT_PRECISION"));
 
@@ -124,17 +123,17 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", "mint-limit-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceUsdId, "amount", "200000.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceHtsId, "amount", "200000.00"))))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("MINT_LIMIT_EXCEEDED"));
 
-        // Valid mint of 1000.00 USD
+        // Valid mint of 1000.00 HTS
         String mintKey = "mint-ok-" + UUID.randomUUID();
         MvcResult mintRes1 = mockMvc.perform(post("/api/v1/mint")
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", mintKey)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceUsdId, "amount", "1000.00", "description", "Initial seed"))))
+                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceHtsId, "amount", "1000.00", "description", "Initial virtual seed"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.newBalance").value("1000.00"))
                 .andReturn();
@@ -145,7 +144,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", mintKey)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceUsdId, "amount", "1000.00", "description", "Initial seed"))))
+                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceHtsId, "amount", "1000.00", "description", "Initial virtual seed"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.reference").value(mintRef))
                 .andExpect(jsonPath("$.data.newBalance").value("1000.00"));
@@ -155,13 +154,13 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", mintKey)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceUsdId, "amount", "500.00", "description", "Different"))))
+                        .content(objectMapper.writeValueAsString(Map.of("accountId", aliceHtsId, "amount", "500.00", "description", "Different"))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error.code").value("IDEMPOTENCY_KEY_REUSED"));
 
         // 5. Base currency lock: now that a ledger transaction exists, changing base currency returns 409 BASE_CURRENCY_LOCKED
-        String eurCurrencyId = "10000000-0000-4000-8000-000000000002";
-        mockMvc.perform(patch("/api/v1/admin/currencies/" + eurCurrencyId)
+        String umcCurrencyId = "10000000-0000-4000-8000-000000000002";
+        mockMvc.perform(patch("/api/v1/admin/currencies/" + umcCurrencyId)
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("baseCurrency", true))))
@@ -169,17 +168,17 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.error.code").value("BASE_CURRENCY_LOCKED"));
 
         // 6. Transfers: same-account, currency mismatch, ambiguous recipient, username transfer, insufficient balance
-        JsonNode bobUsd1 = createAccount(bobToken, "USD", "Bob Checking");
-        String bobUsd1Num = bobUsd1.get("accountNumber").asText();
-        JsonNode bobUsd2 = createAccount(bobToken, "USD", "Bob Savings");
-        JsonNode bobEur = createAccount(bobToken, "EUR", "Bob Euro");
+        JsonNode bobHts1 = createAccount(bobToken, "HTS", "Bob Primary HTS");
+        String bobHts1Num = bobHts1.get("accountNumber").asText();
+        JsonNode bobHts2 = createAccount(bobToken, "HTS", "Bob Reserve HTS");
+        JsonNode bobUmc = createAccount(bobToken, "UMC", "Bob UMC");
 
         // Same account transfer rejected
         mockMvc.perform(post("/api/v1/transfers")
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", "trf-same-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceUsdId, "toAccountNumber", aliceUsdNumber, "amount", "10.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceHtsId, "toAccountNumber", aliceHtsNumber, "amount", "10.00"))))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("SAME_ACCOUNT_TRANSFER"));
 
@@ -188,24 +187,24 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", "trf-ccy-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceUsdId, "toAccountNumber", bobEur.get("accountNumber").asText(), "amount", "10.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceHtsId, "toAccountNumber", bobUmc.get("accountNumber").asText(), "amount", "10.00"))))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("CURRENCY_MISMATCH"));
 
-        // Ambiguous recipient by username when Bob owns 2 active USD accounts -> returns 422 AMBIGUOUS_RECIPIENT with public options ONLY
+        // Ambiguous recipient by username when Bob owns 2 active HTS accounts -> returns 422 AMBIGUOUS_RECIPIENT with public options ONLY
         mockMvc.perform(post("/api/v1/transfers")
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", "trf-ambig-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceUsdId, "toUsername", bobUsername, "amount", "50.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceHtsId, "toUsername", bobUsername, "amount", "50.00"))))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("AMBIGUOUS_RECIPIENT"))
                 .andExpect(jsonPath("$.error.details.options.length()").value(2))
                 .andExpect(jsonPath("$.error.details.options[0].accountNumber").exists())
                 .andExpect(jsonPath("$.error.details.options[0].email").doesNotExist());
 
-        // Close Bob's second USD account (zero balance succeeds)
-        mockMvc.perform(post("/api/v1/accounts/" + bobUsd2.get("id").asText() + "/close")
+        // Close Bob's second HTS account (zero balance succeeds)
+        mockMvc.perform(post("/api/v1/accounts/" + bobHts2.get("id").asText() + "/close")
                         .header("Authorization", "Bearer " + bobToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("CLOSED"));
@@ -216,19 +215,19 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Idempotency-Key", "trf-bob-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "fromAccountId", aliceUsdId,
+                                "fromAccountId", aliceHtsId,
                                 "toUsername", bobUsername,
                                 "amount", "250.00",
                                 "description", "Invoice #42"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.senderNewBalance").value("750.00"))
-                .andExpect(jsonPath("$.data.toAccountNumber").value(bobUsd1Num))
+                .andExpect(jsonPath("$.data.toAccountNumber").value(bobHts1Num))
                 .andReturn();
         String trfTxId = objectMapper.readTree(trfRes.getResponse().getContentAsString()).path("data").path("transactionId").asText();
         String trfRef = objectMapper.readTree(trfRes.getResponse().getContentAsString()).path("data").path("reference").asText();
 
         // Closing account with non-zero balance rejected
-        mockMvc.perform(post("/api/v1/accounts/" + bobUsd1.get("id").asText() + "/close")
+        mockMvc.perform(post("/api/v1/accounts/" + bobHts1.get("id").asText() + "/close")
                         .header("Authorization", "Bearer " + bobToken))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("ACCOUNT_NON_ZERO_BALANCE"));
@@ -239,36 +238,36 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Idempotency-Key", "trf-insuff-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "fromAccountId", aliceUsdId,
-                                "toAccountNumber", bobUsd1Num,
+                                "fromAccountId", aliceHtsId,
+                                "toAccountNumber", bobHts1Num,
                                 "amount", "900.00"))))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.error.code").value("INSUFFICIENT_BALANCE"));
 
-        // 7. 4-entry FX Conversion: Alice converts 100.00 USD -> EUR and then EUR -> JPY (via base USD!)
-        JsonNode aliceEur = createAccount(aliceToken, "EUR", "Alice Euro");
-        JsonNode aliceJpy = createAccount(aliceToken, "JPY", "Alice Yen");
-        String aliceEurId = aliceEur.get("id").asText();
-        String aliceJpyId = aliceJpy.get("id").asText();
+        // 7. 4-entry FX Conversion: Alice converts 100.00 HTS -> UMC (1 HTS = 0.100000 UMC) and then UMC -> UMP (via base HTS!)
+        JsonNode aliceUmc = createAccount(aliceToken, "UMC", "Alice UMC");
+        JsonNode aliceUmp = createAccount(aliceToken, "UMP", "Alice UMP");
+        String aliceUmcId = aliceUmc.get("id").asText();
+        String aliceUmpId = aliceUmp.get("id").asText();
 
         mockMvc.perform(post("/api/v1/conversions/quote")
                         .header("Authorization", "Bearer " + aliceToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceUsdId, "toAccountId", aliceEurId, "amount", "100.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceHtsId, "toAccountId", aliceUmcId, "amount", "100.00"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.roundingMethod").value("HALF_UP"))
-                .andExpect(jsonPath("$.data.targetAmount").value("92.59"));
+                .andExpect(jsonPath("$.data.targetAmount").value("10.000000"));
 
         MvcResult convRes = mockMvc.perform(post("/api/v1/conversions")
                         .header("Authorization", "Bearer " + aliceToken)
-                        .header("Idempotency-Key", "conv-usd-eur-1")
+                        .header("Idempotency-Key", "conv-hts-umc-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceUsdId, "toAccountId", aliceEurId, "amount", "100.00", "description", "FX to EUR"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceHtsId, "toAccountId", aliceUmcId, "amount", "100.00", "description", "FX to UMC"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.sourceAmount").value("100.00"))
-                .andExpect(jsonPath("$.data.targetAmount").value("92.59"))
+                .andExpect(jsonPath("$.data.targetAmount").value("10.000000"))
                 .andExpect(jsonPath("$.data.sourceNewBalance").value("650.00"))
-                .andExpect(jsonPath("$.data.targetNewBalance").value("92.59"))
+                .andExpect(jsonPath("$.data.targetNewBalance").value("10.000000"))
                 .andReturn();
         String convTxId = objectMapper.readTree(convRes.getResponse().getContentAsString()).path("data").path("transactionId").asText();
 
@@ -278,15 +277,16 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.entries.length()").value(4));
 
-        // Via-base conversion: EUR -> JPY (routes EUR -> USD -> JPY with single final HALF_UP rounding to 0 dp)
+        // Via-base conversion: UMC -> UMP (routes UMC -> HTS -> UMP with single final HALF_UP rounding to 0 dp)
+        // 5.000000 UMC * 10.00 HTS/UMC * 100 UMP/HTS = 5000 UMP
         mockMvc.perform(post("/api/v1/conversions")
                         .header("Authorization", "Bearer " + aliceToken)
-                        .header("Idempotency-Key", "conv-eur-jpy-1")
+                        .header("Idempotency-Key", "conv-umc-ump-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceEurId, "toAccountId", aliceJpyId, "amount", "50.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceUmcId, "toAccountId", aliceUmpId, "amount", "5.000000"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.viaBase").value(true))
-                .andExpect(jsonPath("$.data.targetAmount").value("8100")); // 50 * 1.08 * 150 = 8100
+                .andExpect(jsonPath("$.data.targetAmount").value("5000"));
 
         // 8. Custom Currency + max_supply + versioned rate history + owner-only mint + burn
         String customCode = "ALICE_" + aliceId.substring(0, 4).toUpperCase();
@@ -387,7 +387,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Idempotency-Key", "adj-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "accountId", bobUsd1.get("id").asText(),
+                                "accountId", bobHts1.get("id").asText(),
                                 "direction", "CREDIT",
                                 "amount", "25.00",
                                 "reason", "Goodwill credit"))))
@@ -397,7 +397,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
         // 10. Transaction history filters & detail
         mockMvc.perform(get("/api/v1/transactions")
                         .header("Authorization", "Bearer " + aliceToken)
-                        .param("currency", "USD")
+                        .param("currency", "HTS")
                         .param("type", "TRANSFER"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.totalElements").value(1));
@@ -412,7 +412,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
         MvcResult appAccRes = mockMvc.perform(post("/api/v1/accounts")
                         .header("Authorization", "Bearer " + projectToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("currencyCode", "USD", "accountName", "Game Escrow"))))
+                        .content(objectMapper.writeValueAsString(Map.of("currencyCode", "HTS", "accountName", "Game Escrow"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.accountType").value("APPLICATION"))
                 .andExpect(jsonPath("$.data.projectId").value(projectId))
@@ -425,14 +425,14 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + aliceToken)
                         .header("Idempotency-Key", "fund-app-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceUsdId, "toAccountNumber", appAccNumber, "amount", "50.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", aliceHtsId, "toAccountNumber", appAccNumber, "amount", "50.00"))))
                 .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/v1/transfers")
                         .header("Authorization", "Bearer " + projectToken)
                         .header("Idempotency-Key", "proj-payout-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", appAccId, "toAccountNumber", bobUsd1Num, "amount", "20.00", "description", "Game reward"))))
+                        .content(objectMapper.writeValueAsString(Map.of("fromAccountId", appAccId, "toAccountNumber", bobHts1Num, "amount", "20.00", "description", "Game reward"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.senderNewBalance").value("30.00"));
 
@@ -454,12 +454,12 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + bobToken)
                         .header("Idempotency-Key", "mint-suspended-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("accountId", bobUsd1.get("id").asText(), "amount", "10.00"))))
+                        .content(objectMapper.writeValueAsString(Map.of("accountId", bobHts1.get("id").asText(), "amount", "10.00"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("ACCOUNT_OWNER_SUSPENDED"));
 
         // 13. Projection Drift Detection (dry-run detects tampered balance; explicit repair fixes it)
-        jdbcTemplate.update("UPDATE account_balances SET available_balance = 9999.00 WHERE account_id = ?", aliceUsdId);
+        jdbcTemplate.update("UPDATE account_balances SET available_balance = 9999.00 WHERE account_id = ?", aliceHtsId);
 
         mockMvc.perform(post("/api/v1/admin/ledger/rebuild-projections")
                         .header("Authorization", "Bearer " + adminToken)
@@ -469,7 +469,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.repairedAccountsCount").value(0));
 
         // Verify dry-run did NOT mutate the DB
-        AccountBalance stillDrifted = accountBalanceRepository.findById(aliceUsdId).orElseThrow();
+        AccountBalance stillDrifted = accountBalanceRepository.findById(aliceHtsId).orElseThrow();
         assertThat(stillDrifted.getAvailableBalance()).isEqualByComparingTo("9999.00");
 
         // Now run with repair=true + mandatory reason
@@ -482,7 +482,7 @@ class PaymentFlowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.repairedAccountsCount").value(1))
                 .andExpect(jsonPath("$.data.unbalancedTransactionsCount").value(0));
 
-        AccountBalance repaired = accountBalanceRepository.findById(aliceUsdId).orElseThrow();
+        AccountBalance repaired = accountBalanceRepository.findById(aliceHtsId).orElseThrow();
         assertThat(repaired.getAvailableBalance()).isEqualByComparingTo("850.00"); // 1000 - 250 - 100 + 250(rev) - 50 = 850.00
 
         // 14. Admin Stats & Audit Logs endpoints work

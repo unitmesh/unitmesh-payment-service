@@ -1,5 +1,6 @@
 package io.unitmesh.payment.conversion;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -12,9 +13,9 @@ public final class ConversionDtos {
     public record QuoteRequest(
             String fromAccountId,
             String toAccountId,
-            String sourceCurrency,
-            String targetCurrency,
-            @NotBlank String amount
+            @Schema(example = "HTS") String sourceCurrency,
+            @Schema(example = "UMC") String targetCurrency,
+            @NotBlank @Schema(example = "100.00") String amount
     ) {}
 
     public record QuoteResponse(

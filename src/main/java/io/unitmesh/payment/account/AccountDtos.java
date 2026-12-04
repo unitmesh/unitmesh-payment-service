@@ -1,5 +1,6 @@
 package io.unitmesh.payment.account;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -10,15 +11,15 @@ public final class AccountDtos {
     private AccountDtos() {}
 
     public record CreateAccountRequest(
-            @NotBlank String currencyCode,
-            @Size(max = 128) String accountName
+            @NotBlank @Schema(example = "HTS", description = "Active UnitMesh virtual currency code (e.g. HTS, UMC, UMX, UMP, UMT)") String currencyCode,
+            @Size(max = 128) @Schema(example = "Primary HTS Account") String accountName
     ) {}
 
     public record InternalCreateProjectAccountRequest(
             @NotBlank String projectId,
             @NotBlank String ownerUserId,
-            @NotBlank String currencyCode,
-            @Size(max = 128) String accountName
+            @NotBlank @Schema(example = "HTS") String currencyCode,
+            @Size(max = 128) @Schema(example = "Application HTS Treasury") String accountName
     ) {}
 
     public record AccountResponse(

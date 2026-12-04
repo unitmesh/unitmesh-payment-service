@@ -45,8 +45,8 @@ class SecurityAndOperationalIntegrationTest extends AbstractIntegrationTest {
         String delegatedReadOnly = signDelegatedJwt(userId, "u_" + userId.substring(0, 6), "client-1", List.of("accounts:read"));
         String delegatedTransfer = signDelegatedJwt(userId, "u_" + userId.substring(0, 6), "client-1", List.of("accounts:read", "transfers:create"));
 
-        JsonNode senderAcc = createAccount(userToken, "USD", "Delegated Sender");
-        JsonNode recvAcc = createAccount(recipientToken, "USD", "Delegated Recv");
+        JsonNode senderAcc = createAccount(userToken, "HTS", "Delegated Sender");
+        JsonNode recvAcc = createAccount(recipientToken, "HTS", "Delegated Recv");
         String senderId = senderAcc.get("id").asText();
         String recvNum = recvAcc.get("accountNumber").asText();
 
@@ -117,7 +117,7 @@ class SecurityAndOperationalIntegrationTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "projectId", projectId,
                                 "ownerUserId", userId,
-                                "currencyCode", "USD",
+                                "currencyCode", "HTS",
                                 "accountName", "Platform Treasury"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.accountType").value("APPLICATION"));
