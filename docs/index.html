@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UnitMesh Payment Service — Documentation</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-alt: #18223d;
+      --border: #253357;
+      --text: #e6edf7;
+      --muted: #9aa9c4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --code-bg: #090e1c;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #dbe3ef;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --success: #059669;
+      --warn: #d97706;
+      --code-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { opacity: 0.94; }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+    .hero {
+      padding: 2.25rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), color-mix(in srgb, var(--accent-2) 10%, var(--surface)));
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .hero h1 { margin: 0 0 0.65rem; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.2; }
+    .hero p { margin: 0 0 1.35rem; color: var(--muted); max-width: 780px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.35rem;
+    }
+    .card h2, .card h3 { margin-top: 0; margin-bottom: 0.65rem; font-size: 1.1rem; }
+    .card p, .card li { color: var(--muted); font-size: 0.92rem; }
+    .card ul { margin: 0.4rem 0 0; padding-left: 1.15rem; }
+    .card li { margin-bottom: 0.35rem; }
+    section { margin-bottom: 2rem; }
+    section > h2 { font-size: 1.3rem; margin-bottom: 0.9rem; }
+    pre {
+      margin: 0.5rem 0 0;
+      padding: 0.95rem 1.1rem;
+      border-radius: 0.65rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.88em; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: var(--surface-alt); font-weight: 600; color: var(--text); }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+    .pill {
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.45rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <span>UnitMesh Payment Service</span>
+        <span class="badge">v1.0.0 · Port 8082</span>
+      </div>
+      <div class="nav-links">
+        <a href="https://unitmesh.github.io/">UnitMesh Home</a>
+        <a href="https://unitmesh.github.io/api/">Unified API Portal</a>
+        <a href="./api/">Interactive API Docs</a>
+        <a href="./openapi/openapi.yaml">OpenAPI YAML</a>
+        <button class="btn" id="themeToggle" type="button" aria-label="Toggle color theme">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Authoritative Financial Core &amp; Double-Entry Ledger</h1>
+      <p>
+        <code>unitmesh-payment-service</code> owns virtual accounts, system &amp; custom currencies, versioned exchange rates,
+        an immutable double-entry ledger engine, minting &amp; burning, P2P &amp; application transfers, 4-entry FX conversions,
+        transaction history, idempotency, audit logs, and transactional outbox delivery.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="./api/">Open Interactive API Reference (Scalar + Swagger)</a>
+        <a class="btn" href="./openapi/openapi.yaml" download>Download openapi.yaml</a>
+        <a class="btn" href="./openapi/openapi.json" download>Download openapi.json</a>
+        <a class="btn" href="./LEDGER-SPEC.md">Ledger Specification</a>
+        <a class="btn" href="./RUNTIME-CONTRACT.md">Runtime Contract</a>
+      </div>
+    </div>
+
+    <section>
+      <h2>Double-Entry Ledger Invariants</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Single Atomic Posting Path</h3>
+          <ul>
+            <li>Every balance mutation (<code>MINT</code>, <code>BURN</code>, <code>TRANSFER</code>, <code>CURRENCY_CONVERSION</code>, <code>REVERSAL</code>, <code>ADJUSTMENT</code>) flows exclusively through <code>LedgerPostingService</code>.</li>
+            <li>Validation, locks, transaction &amp; entries, balance projections, idempotency, and outbox rows commit in one MySQL transaction.</li>
+            <li><code>SUM(DEBIT) == SUM(CREDIT)</code> is enforced per currency prior to transitioning <code>PENDING → POSTED</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Precision &amp; Deadlock Prevention</h3>
+          <ul>
+            <li>Zero floating-point math: <code>DECIMAL(38,18)</code> in MySQL, <code>BigDecimal</code> in Java, plain decimal JSON strings.</li>
+            <li>Excess fractional digits are rejected (<code>400 INVALID_AMOUNT_PRECISION</code>) rather than silently rounded.</li>
+            <li>Affected <code>account_balances</code> rows are locked via <code>SELECT ... FOR UPDATE</code> in deterministic ascending <code>account_id</code> order.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Security, Idempotency &amp; Isolation</h3>
+          <ul>
+            <li>Dual-issuer local RS256 JWT validation (Identity JWKS + Platform JWKS); raw API keys are strictly rejected.</li>
+            <li>All balance-changing endpoints require <code>Idempotency-Key</code> (24h retention; payload mismatch returns <code>409 IDEMPOTENCY_KEY_REUSED</code>).</li>
+            <li>Local <code>user_status_cache</code> updated via internal events ensures Payment never requires Identity online during posting.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Owned Database Schema (<code>unitmesh_payment</code>)</h2>
+      <div class="card">
+        <p>Dedicated MySQL 8.0 InnoDB (<code>utf8mb4</code>, UTC <code>TIMESTAMP(6)</code>, <code>CHAR(36)</code> UUID PKs) managed via Liquibase formatted SQL changesets. Zero cross-service SQL or foreign keys.</p>
+        <div class="pill-grid">
+          <span class="pill">currencies</span>
+          <span class="pill">currency_rate_versions</span>
+          <span class="pill">currency_exchange_rates</span>
+          <span class="pill">accounts</span>
+          <span class="pill">account_balances</span>
+          <span class="pill">ledger_accounts</span>
+          <span class="pill">ledger_transactions</span>
+          <span class="pill">ledger_entries</span>
+          <span class="pill">idempotency_records</span>
+          <span class="pill">minting_policies</span>
+          <span class="pill">payment_audit_logs</span>
+          <span class="pill">payment_outbox_events</span>
+          <span class="pill">consumed_integration_events</span>
+          <span class="pill">user_status_cache</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>OpenAPI 3.0 Contract &amp; Codegen</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Maven Spring Boot 3 Contract Generation</h3>
+          <p><code>openapi-generator-maven-plugin</code> generates typed Java 21 Spring Boot 3 interfaces &amp; models from <code>docs/openapi/openapi.yaml</code> during every build.</p>
+          <pre><code># Re-export authoritative OpenAPI specs
+mvn test -Dtest=OpenApiContractExportTest \
+  -Dunitmesh.export-openapi=true \
+  -Dopenapi.generator.maven.plugin.skip=true
+
+# Generate typed interfaces/models &amp; run full suite
+mvn clean test</code></pre>
+        </div>
+        <div class="card">
+          <h3>TypeScript &amp; Java SDK Client Generation</h3>
+          <p>See <a href="./openapi/codegen-config.yaml"><code>docs/openapi/codegen-config.yaml</code></a> for full client options.</p>
+          <pre><code># TypeScript Fetch client
+npx @openapitools/openapi-generator-cli generate \
+  -i docs/openapi/openapi.yaml \
+  -g typescript-fetch -o generated/ts-client
+
+# Java 21 RestClient SDK
+npx @openapitools/openapi-generator-cli generate \
+  -i docs/openapi/openapi.yaml \
+  -g java --additional-properties=library=restclient,useJakartaEe=true \
+  -o generated/java-client</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Runtime Contract Summary</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>OCI Container Image</td><td><code>ghcr.io/unitmesh/unitmesh-payment-service:1.0.0</code></td></tr>
+          <tr><td>HTTP Port</td><td><code>8082</code> (Gateway proxy: <code>http://localhost:8080</code>)</td></tr>
+          <tr><td>Health &amp; Probes</td><td><code>/actuator/health/liveness</code>, <code>/actuator/health/readiness</code>, <code>/actuator/prometheus</code></td></tr>
+          <tr><td>OpenAPI Endpoints</td><td><code>/v3/api-docs</code>, <code>/v3/api-docs.yaml</code>, <code>/swagger-ui</code></td></tr>
+          <tr><td>Auth Schemes</td><td><code>bearerAuth</code> (Identity &amp; Platform RS256 JWT), <code>internalServiceToken</code> (<code>X-Internal-Service-Token</code>)</td></tr>
+          <tr><td>Deployment Artifacts</td><td>Source + OCI image + Docker Compose only (no K8s/Helm/Kustomize/ArgoCD manifests supplied)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    UnitMesh Payment Service · MIT License · <a href="https://unitmesh.github.io/">unitmesh.github.io</a> · <a href="https://unitmesh.github.io/api/">Unified API Portal</a>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const saved = localStorage.getItem('unitmesh-theme');
+    if (saved) root.setAttribute('data-theme', saved);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('unitmesh-theme', next);
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 package io.unitmesh.payment.outbox;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.unitmesh.payment.security.UserDirectoryService;
 import io.unitmesh.payment.shared.api.ApiResponse;
 import jakarta.validation.Valid;
@@ -16,6 +18,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/internal/v1/events")
+@SecurityRequirement(name = "internalServiceToken")
 public class InternalEventController {
 
     private final ConsumedIntegrationEventRepository consumedRepository;
@@ -34,7 +37,7 @@ public class InternalEventController {
             Instant occurredAt,
             @NotBlank String producer,
             String aggregateId,
-            @NotNull JsonNode payload
+            @NotNull @Schema(type = "object", description = "Event payload JSON object") JsonNode payload
     ) {}
 
     @PostMapping("/{eventType}")

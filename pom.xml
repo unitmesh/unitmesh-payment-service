@@ -22,6 +22,9 @@
         <springdoc.version>2.8.5</springdoc.version>
         <nimbus-jose-jwt.version>10.0.1</nimbus-jose-jwt.version>
         <logstash-logback.version>8.0</logstash-logback.version>
+        <openapi-generator.version>7.10.0</openapi-generator.version>
+        <openapi.generator.maven.plugin.skip>false</openapi.generator.maven.plugin.skip>
+        <unitmesh.export-openapi>false</unitmesh.export-openapi>
     </properties>
 
     <dependencies>
@@ -118,6 +121,40 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>${openapi-generator.version}</version>
+                <executions>
+                    <execution>
+                        <id>generate-payment-openapi-contracts</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${openapi.generator.maven.plugin.skip}</skip>
+                            <inputSpec>${project.basedir}/docs/openapi/openapi.yaml</inputSpec>
+                            <generatorName>spring</generatorName>
+                            <apiPackage>io.unitmesh.payment.openapi.api</apiPackage>
+                            <modelPackage>io.unitmesh.payment.openapi.model</modelPackage>
+                            <output>${project.build.directory}/generated-sources/openapi</output>
+                            <generateApiTests>false</generateApiTests>
+                            <generateModelTests>false</generateModelTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <configOptions>
+                                <interfaceOnly>true</interfaceOnly>
+                                <useSpringBoot3>true</useSpringBoot3>
+                                <openApiNullable>false</openApiNullable>
+                                <useTags>true</useTags>
+                                <skipDefaultInterface>true</skipDefaultInterface>
+                                <useBeanValidation>true</useBeanValidation>
+                                <documentationProvider>springdoc</documentationProvider>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
@@ -128,6 +165,7 @@
                     <argLine>-Duser.timezone=UTC</argLine>
                     <systemPropertyVariables>
                         <api.version>1.44</api.version>
+                        <unitmesh.export-openapi>${unitmesh.export-openapi}</unitmesh.export-openapi>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

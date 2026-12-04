@@ -42,10 +42,23 @@ mvn spring-boot:run
 ```
 
 ### API Documentation
-- Swagger UI: `http://localhost:8082/swagger-ui`
-- OpenAPI JSON: `http://localhost:8082/v3/api-docs`
+- Live Service Docs (GitHub Pages): `https://unitmesh.github.io/unitmesh-payment-service/`
+- Live Unified API Portal: `https://unitmesh.github.io/api/`
+- Local Swagger UI: `http://localhost:8082/swagger-ui`
+- Local OpenAPI JSON / YAML: `http://localhost:8082/v3/api-docs` & `http://localhost:8082/v3/api-docs.yaml`
+- Committed OpenAPI 3.0 Spec: [`docs/openapi/openapi.yaml`](docs/openapi/openapi.yaml) & [`docs/openapi/openapi.json`](docs/openapi/openapi.json)
+
+### OpenAPI Codegen & Contract Snapshot
+- `openapi-generator-maven-plugin` generates typed Spring Boot 3 Java 21 API interfaces and models into `target/generated-sources/openapi` during `mvn compile` / `mvn test`.
+- Re-export authoritative OpenAPI specs after intentional API changes:
+```bash
+mvn test -Dtest=OpenApiContractExportTest -Dunitmesh.export-openapi=true -Dopenapi.generator.maven.plugin.skip=true
+```
 
 ## Documentation
 
+- [Service Documentation Portal](https://unitmesh.github.io/unitmesh-payment-service/)
+- [Interactive API Reference](https://unitmesh.github.io/unitmesh-payment-service/api/)
 - [Ledger Accounting Specification](docs/LEDGER-SPEC.md)
 - [Container Runtime Contract](docs/RUNTIME-CONTRACT.md)
+- [OpenAPI Client Codegen Config](docs/openapi/codegen-config.yaml)

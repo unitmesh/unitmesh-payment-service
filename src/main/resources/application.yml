@@ -54,6 +54,8 @@ management:
 springdoc:
   api-docs:
     path: /v3/api-docs
+    version: openapi_3_0
+  writer-with-order-by-keys: true
   swagger-ui:
     path: /swagger-ui
     operationsSorter: method

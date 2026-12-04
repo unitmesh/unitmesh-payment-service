@@ -1,0 +1,54 @@
+# UnitMesh Payment Service — OpenAPI Generator Client Codegen Configuration
+# Usage examples:
+#   TypeScript (fetch):
+#     npx @openapitools/openapi-generator-cli generate \
+#       -i docs/openapi/openapi.yaml \
+#       -g typescript-fetch \
+#       -o generated/ts-payment-client \
+#       --additional-properties=supportsES6=true,typescriptThreePlus=true,npmName=@unitmesh/payment-client,npmVersion=1.0.0
+#
+#   Java 21 (Spring RestClient / WebClient):
+#     npx @openapitools/openapi-generator-cli generate \
+#       -i docs/openapi/openapi.yaml \
+#       -g java \
+#       -o generated/java-payment-client \
+#       --additional-properties=library=restclient,useJakartaEe=true,java8=false,invokerPackage=io.unitmesh.sdk.payment,apiPackage=io.unitmesh.sdk.payment.api,modelPackage=io.unitmesh.sdk.payment.model
+
+spec: docs/openapi/openapi.yaml
+specVersion: "3.0.1"
+serviceVersion: "1.0.0"
+
+springServerContracts:
+  plugin: org.openapitools:openapi-generator-maven-plugin:7.10.0
+  generatorName: spring
+  apiPackage: io.unitmesh.payment.openapi.api
+  modelPackage: io.unitmesh.payment.openapi.model
+  options:
+    interfaceOnly: true
+    useSpringBoot3: true
+    openApiNullable: false
+    useTags: true
+    skipDefaultInterface: true
+    useBeanValidation: true
+    documentationProvider: springdoc
+
+clients:
+  typescript:
+    generatorName: typescript-fetch
+    additionalProperties:
+      npmName: "@unitmesh/payment-client"
+      npmVersion: "1.0.0"
+      supportsES6: true
+      typescriptThreePlus: true
+      stringEnums: true
+      modelPropertyNaming: camelCase
+  java:
+    generatorName: java
+    additionalProperties:
+      library: restclient
+      useJakartaEe: true
+      dateLibrary: java8
+      invokerPackage: io.unitmesh.sdk.payment
+      apiPackage: io.unitmesh.sdk.payment.api
+      modelPackage: io.unitmesh.sdk.payment.model
+      openApiNullable: false

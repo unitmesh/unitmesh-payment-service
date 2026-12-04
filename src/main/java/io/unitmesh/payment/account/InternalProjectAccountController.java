@@ -1,5 +1,6 @@
 package io.unitmesh.payment.account;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.unitmesh.payment.shared.api.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/internal/v1/project-accounts")
+@SecurityRequirement(name = "internalServiceToken")
 public class InternalProjectAccountController {
 
     private final AccountService accountService;
